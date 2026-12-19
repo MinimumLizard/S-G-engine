@@ -1,0 +1,10 @@
+# Positions, the trade record, workbooks and the curve database never enter git.
+private/
+*.xlsx
+*.xls
+*.csv
+*.sqlite
+!tests/fixtures/*.csv
+__pycache__/
+*.pyc
+.pytest_cache/
