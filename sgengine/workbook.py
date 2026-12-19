@@ -86,8 +86,9 @@ def _dashboard(wb, record, v, title):
         ws.cell(r, 1, heading).font = BOLD
         r += 1
         for label, x, note in rows:
-            _row(ws, r, [label, x, x / 1e6 if isinstance(x, float) else None, note],
-                 [None, LKR, '0.00', None])
+            total = label in ("Fund value", "Net interest, built up", "Tied up", "Free")
+            _row(ws, r, [label, x, x / 1e6 if isinstance(x, (int, float)) else None, note],
+                 [None, LKR, '0.00', None], BOLD if total else BODY)
             r += 1
         r += 1
 

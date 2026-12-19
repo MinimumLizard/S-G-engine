@@ -244,4 +244,7 @@ COMMANDS = {"import": cmd_import, "check": cmd_check, "value": cmd_value, "roll-
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except BrokenPipeError:          # output piped into head, say
+        sys.exit(0)
