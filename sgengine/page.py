@@ -21,7 +21,9 @@ def _e(text) -> str:
 
 
 def _m(x, sign=False) -> str:
-    return f"{x / 1e6:+,.2f}M" if sign else f"{x / 1e6:,.2f}M"
+    m = x / 1e6
+    m += 5e-9 if m >= 0 else -5e-9      # 24.525 rounds to 24.53, not 24.52
+    return f"{m:+,.2f}M" if sign else f"{m:,.2f}M"
 
 
 def _label(bond) -> str:
@@ -61,8 +63,10 @@ def build(record, now, before=None, title="S&G Capital Partners") -> str:
         change = f["value"] - before.fund["value"]
         out.append(_tile(f"Since {before.day:%d %b}", _m(change, True),
                          f"{change / before.fund['value']:+.2%}" if before.fund["value"] else ""))
-    out.append(_tile("Pull to par earned to date", _m(f["pull_to_par"]),
-                     "bonds bought below 100, accreting towards it at their purchase yields"))
+    i = now.interest
+    out.append(_tile("Coupons received to date", _m(i["coupons_received"]),
+                     f"repo interest paid {_m(-i['repo_interest'])}; "
+                     f"net interest earned {_m(f['net_interest'])}"))
     out.append(_tile("Bonds held (face)", _m(sum(i["face"] for i in now.by_bond.values())),
                      f"leverage {f['leverage']:.1f}x fund value"))
     out.append("</div>")
