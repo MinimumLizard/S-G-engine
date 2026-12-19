@@ -115,9 +115,9 @@ def test_a_yield_typed_on_the_marks_tab_comes_back_as_a_mark(tmp_path):
     ws = wb["Marks"]
     row = next(r for r in range(2, 10) if ws.cell(r, 1).value == "Y36")
     ws.cell(row, 9, 0.1195)
-    ws.cell(row, 11, "Anushi")
+    ws.cell(row, 11, "a dealer quote")
     wb.save(out)
     again, _ = importer.read(out)
     new = record.add(again)
     assert len(new) == 1 and new[0].type == "MARK" and new[0].yield_pct == pytest.approx(11.95)
-    assert new[0].date == dt.date(2026, 1, 26) and new[0].note == "Anushi"
+    assert new[0].date == dt.date(2026, 1, 26) and new[0].note == "a dealer quote"

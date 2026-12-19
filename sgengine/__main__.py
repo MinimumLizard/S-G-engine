@@ -4,7 +4,7 @@
     python -m sgengine check TRACKER.xlsx                does the engine reproduce it?
     python -m sgengine value [--date D] [--mark curve|screen]
     python -m sgengine add buy --lot J --bond 2036 --face 50m --yield 12.10 --value 2026-12-24 --ref OR...
-    python -m sgengine add mark --bond 2036 --yield 12.05 --note "Anushi, FCT"
+    python -m sgengine add mark --bond 2036 --yield 12.05 --note "dealer quote"
     python -m sgengine roll-plan                         what the next roll repays
     python -m sgengine roll --leg A --value 2026-12-17 --maturity 2026-12-24 --rate 10.60 \\
         --leg1 200000000 --leg2 200406575.34 --haircut 10.40 --ref RR2026...

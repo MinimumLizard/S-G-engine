@@ -35,7 +35,7 @@ collected, net carry, thin-cap headroom, ±25bp and each leg's cushion).
 | You want to | Run |
 |---|---|
 | Add a purchase | `python3 -m sgengine add buy --lot J --bond 2036 --face 50m --yield 12.10 --value 2026-12-24 --ref OR20261222-010 --book Carry` |
-| Record a dealer's quote | `python3 -m sgengine add mark --bond 2036 --yield 12.05 --note "Anushi, FCT"` |
+| Record a dealer's quote | `python3 -m sgengine add mark --bond 2036 --yield 12.05 --note "dealer quote"` |
 | See what the next roll repays | `python3 -m sgengine roll-plan` |
 | Book FCT's roll ticket | `python3 -m sgengine roll --leg A --value 2026-12-17 --maturity 2026-12-24 --rate 10.60 --leg1 200000000 --leg2 200406575.34 --haircut 10.40 --ref RR2026...` |
 | Value the book | `python3 -m sgengine value --download-curve` |
