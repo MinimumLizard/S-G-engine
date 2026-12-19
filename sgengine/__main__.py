@@ -10,6 +10,7 @@
         --leg1 200000000 --leg2 200406575.34 --haircut 10.40 --ref RR2026...
     python -m sgengine workbook --out "SGCP Fund Tracker 18 Dec.xlsx"
     python -m sgengine update --since 2026-12-11 --out update.md
+    python -m sgengine page --since 2026-12-11              # site/index.html, published on push
 
 The record is private/record.csv unless SG_RECORD or --record says
 otherwise. The curve comes from the Nelson-Siegel database at --curve-db (or
@@ -23,7 +24,7 @@ import sys
 from pathlib import Path
 
 from sgengine import bondmath as bm
-from sgengine import importer, marks as marks_module, record as rec, report, roll, update, valuation, workbook
+from sgengine import importer, marks as marks_module, page, record as rec, report, roll, update, valuation, workbook
 
 
 def _date(text):
@@ -95,6 +96,11 @@ def main(argv=None):
     p = sub.add_parser("workbook", help="write a fresh tracker workbook")
     _common(p)
     p.add_argument("--out", required=True)
+
+    p = sub.add_parser("page", help="the weekly update as a web page, to share by link")
+    _common(p)
+    p.add_argument("--since", type=_date, help="compare with this date (default a week earlier)")
+    p.add_argument("--out", default="site/index.html")
 
     p = sub.add_parser("update", help="draft the Sunday update")
     _common(p)
@@ -221,6 +227,25 @@ def cmd_workbook(args):
     return 0
 
 
+def _before(args, record, now):
+    since = args.since or now.day - dt.timedelta(days=7)
+    try:
+        return _value(args, record, since)
+    except SystemExit as reason:
+        print(f"(no comparison with {since}: {reason})", file=sys.stderr)
+        return None
+
+
+def cmd_page(args):
+    record = rec.load(args.record)
+    now = _value(args, record)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page.build(record, now, _before(args, record, now)), encoding="utf-8")
+    print(f"wrote {out} (valued at {now.day}). Anyone with its link can read it once it is published.")
+    return 0
+
+
 def cmd_update(args):
     record = rec.load(args.record)
     now = _value(args, record)
@@ -240,7 +265,8 @@ def cmd_update(args):
 
 
 COMMANDS = {"import": cmd_import, "check": cmd_check, "value": cmd_value, "roll-plan": cmd_roll_plan,
-            "roll": cmd_roll, "add": cmd_add, "workbook": cmd_workbook, "update": cmd_update}
+            "roll": cmd_roll, "add": cmd_add, "workbook": cmd_workbook, "update": cmd_update,
+            "page": cmd_page}
 
 
 if __name__ == "__main__":
