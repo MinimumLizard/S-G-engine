@@ -41,6 +41,7 @@ collected, net carry, thin-cap headroom, ±25bp and each leg's cushion).
 | Value the book | `python3 -m sgengine value --download-curve` |
 | Make a new tracker workbook | `python3 -m sgengine workbook --out "SGCP Fund Tracker 18 Dec.xlsx"` |
 | Draft Sunday's update | `python3 -m sgengine update --since 2026-12-11 --out update.md` |
+| Make the update page to share | `python3 -m sgengine page --since 2026-12-11`, then commit `site/index.html` to main |
 
 You can also add a trade by typing one row into the CSV, or into the Record
 tab of any workbook the engine made and then importing that workbook. A
@@ -79,8 +80,20 @@ which:
 The record format, with every row type, is in `sgengine/record.py`; the
 sums are in `sgengine/valuation.py`.
 
+## The shared page
+
+`python3 -m sgengine page` writes the weekly update as one web page,
+`site/index.html`. When it is committed to `main`, the "publish the update
+page" workflow puts it on GitHub Pages (Settings > Pages > Source: GitHub
+Actions), at https://minimumlizard.github.io/S-G-engine/. It leaves out lot
+and ticket numbers, names and the engine's warnings, and asks search
+engines not to index it, but **anyone with the link can read it**, and on a
+public repository anyone can read `site/index.html` itself. GitHub Pages on a
+private repository needs a paid GitHub plan.
+
 ## Privacy
 
 `private/`, `*.csv`, `*.xlsx` and `*.sqlite` are ignored by git. Positions,
 the record and workbooks never enter the repository; tests use made-up
-figures.
+figures. The one exception is the update page in `site/`, which is published
+on purpose.
