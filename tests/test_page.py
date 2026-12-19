@@ -11,6 +11,7 @@ def test_page_has_the_figures_and_leaves_out_references(book):
     text = page.build(book, now, before)
     assert text.startswith("<!doctype html>") and "noindex" in text
     assert "Fund value" in text and "Since 23 Jan" in text and "Leg A" in text
+    assert "Pull to par earned" in text and "Collected in cash" not in text
     for private in ("OR-1", "OR-2", "R-1", "R-2", "F-1", "LKB00000X301", "dealer\"", "<script"):
         assert private not in text
     assert "10.00% Aug 2030" in text and "forward, settles 20 Apr 2026" in text

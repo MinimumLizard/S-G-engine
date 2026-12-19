@@ -133,3 +133,11 @@ def test_old_mark_is_used_but_flagged(book):
     v = valuation.value(book, D(2026, 2, 20))
     assert v.marks["X30"].source == "stale"
     assert any("old level" in w for w in v.warnings)
+
+
+def test_pull_to_par_is_the_discount_earned_back_at_the_purchase_yield(book):
+    v = valuation.value(book, D(2026, 3, 1))
+    lot = next(l for l in v.lots if l["lot"] == "A")
+    at_cost = bm.clean_price(11.0, 10.0, D(2030, 8, 1), D(2026, 3, 1))
+    assert lot["pull_to_par"] == pytest.approx(at_cost / 100 * 1e8 - 96_500_000)
+    assert v.fund["pull_to_par"] == pytest.approx(sum(l["pull_to_par"] for l in v.lots))

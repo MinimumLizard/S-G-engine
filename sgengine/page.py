@@ -61,8 +61,8 @@ def build(record, now, before=None, title="S&G Capital Partners") -> str:
         change = f["value"] - before.fund["value"]
         out.append(_tile(f"Since {before.day:%d %b}", _m(change, True),
                          f"{change / before.fund['value']:+.2%}" if before.fund["value"] else ""))
-    out.append(_tile("Collected in cash to date", _m(now.collected["net"]),
-                     "sales, coupons and fund income, less repo interest paid"))
+    out.append(_tile("Pull to par earned to date", _m(f["pull_to_par"]),
+                     "bonds bought below 100, accreting towards it at their purchase yields"))
     out.append(_tile("Bonds held (face)", _m(sum(i["face"] for i in now.by_bond.values())),
                      f"leverage {f['leverage']:.1f}x fund value"))
     out.append("</div>")

@@ -1,10 +1,17 @@
-# Publishes site/ (the weekly update page made by `python -m sgengine page`)
-# to GitHub Pages whenever it changes on main. Anyone with the link can read it.
+# Publishes the weekly update page to GitHub Pages.
+#
+# Every weekday at 09:30 UTC (3 PM Colombo), after the Nelson-Siegel curve
+# for the day is fitted, it rebuilds the page from the trade record kept in
+# the repository secret SG_RECORD_CSV, marked off that curve unless a recent
+# MARK row in the record says otherwise. Without the secret it publishes the
+# committed site/ as it is. Anyone with the page's link can read it.
 name: publish the update page
 on:
+  schedule:
+    - cron: "30 9 * * 1-5"
   push:
     branches: [main]
-    paths: ["site/**"]
+    paths: ["site/**", "sgengine/**"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +28,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - name: Rebuild the page from the record
+        env:
+          SG_RECORD_CSV: ${{ secrets.SG_RECORD_CSV }}
+        run: |
+          if [ -n "$SG_RECORD_CSV" ]; then
+            mkdir -p private
+            printf '%s' "$SG_RECORD_CSV" > private/record.csv
+            python -m sgengine page --download-curve --out site/index.html
+            rm -f private/record.csv
+          else
+            echo "No SG_RECORD_CSV secret: publishing the committed page"
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

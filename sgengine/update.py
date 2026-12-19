@@ -32,7 +32,8 @@ def draft(record, now, before=None) -> str:
         lines.append(f"Since {before.day:%d %b}: {change / 1e6:+,.2f}M"
                      + (f" ({text})" if text else "") + "."
                      + (f" Capital paid in: {_m(capital_in)}." if capital_in else ""))
-    lines.append(f"Realised and collected in cash to date: {_m(now.collected['net'])}.")
+    lines.append(f"Pull to par earned to date on bonds held: {_m(f['pull_to_par'])}. "
+                 f"Realised and collected in cash: {_m(now.collected['net'])}.")
     lines += ["", "## The book", ""]
     lines.append("| Bond | Face | Yield used | Value | Since cost |")
     lines.append("|---|---:|---:|---:|---:|")
