@@ -25,3 +25,11 @@ def test_page_without_a_comparison(book):
 
 def test_millions_round_half_up():
     assert page._m(24_525_000) == "24.53M" and page._m(-24_525_000, True) == "-24.53M"
+
+
+def test_gains_line_adds_realised_and_net_interest(book):
+    now = valuation.value(book, D(2026, 1, 26))
+    f = now.fund
+    text = page.build(book, now)
+    assert "Gains to date" in text
+    assert f"so {page._m(f['realised'] + f['net_interest'])} in all" in text

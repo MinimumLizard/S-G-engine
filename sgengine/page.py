@@ -70,6 +70,11 @@ def build(record, now, before=None, title="S&G Capital Partners") -> str:
     out.append(_tile("Bonds held (face)", _m(sum(i["face"] for i in now.by_bond.values())),
                      f"leverage {f['leverage']:.1f}x fund value"))
     out.append("</div>")
+    gains = f["realised"] + f["net_interest"]
+    paper = f["unrealised_bonds"] + f["unrealised_forwards"]
+    out.append(f"<p>Gains to date: realised profit {_m(f['realised'])} plus net interest "
+               f"{_m(f['net_interest'])}, so {_m(gains)} in all, before the paper move of "
+               f"{_m(paper, True)} on what we still hold.</p>")
 
     if before is not None:
         b = before.fund
