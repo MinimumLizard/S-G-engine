@@ -157,7 +157,10 @@ def value(record, day: dt.date, curve_db=None, mode: str = "curve",
                     "pvbp": bm.pvbp_clean(y, bond.rate_pct, bond.maturity, day, lot["face"]),
                     "coupon_pa": _r(bond.rate_pct) * lot["face"],
                     "accrued_paid": lot["settle_paid"] - lot["clean_cost"],
-                    "accrued_lkr": q.accrued / 100 * lot["face"]})
+                    "accrued_lkr": q.accrued / 100 * lot["face"],
+                    # the discount earned back towards 100 since purchase, at the purchase yield
+                    "pull_to_par": (bm.clean_price(lot["cost_yield"], bond.rate_pct, bond.maturity, day)
+                                    / 100 * lot["face"] - lot["clean_cost"])})
         pvbp_unit[lot["bond"]] = bm.pvbp_clean(y, bond.rate_pct, bond.maturity, day, 1.0)
         dirty_of[lot["bond"]] = q.dirty
     for name in held_names:
@@ -325,7 +328,8 @@ def value(record, day: dt.date, curve_db=None, mode: str = "curve",
               "realised": realised, "unrealised_bonds": unrealised_bonds,
               "unrealised_forwards": fwd_mtm,
               "net_interest": fund_value - capital - realised - unrealised_bonds - fwd_mtm,
-              "forward_realised_nominal": fwd_realised_nominal}
+              "forward_realised_nominal": fwd_realised_nominal,
+              "pull_to_par": sum(l["pull_to_par"] for l in v.lots)}
 
     closed_coupons = sum(c["coupons"] for c in v.closed)
     closed_funding = sum(c["funding"] for c in v.closed)

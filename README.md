@@ -83,9 +83,14 @@ sums are in `sgengine/valuation.py`.
 ## The shared page
 
 `python3 -m sgengine page` writes the weekly update as one web page,
-`site/index.html`. When it is committed to `main`, the "publish the update
-page" workflow puts it on GitHub Pages (Settings > Pages > Source: GitHub
-Actions), at https://minimumlizard.github.io/S-G-engine/. It leaves out lot
+`site/index.html`. The "publish the update page" workflow puts it on GitHub
+Pages (Settings > Pages > Source: GitHub Actions), at
+https://minimumlizard.github.io/S-G-engine/: when `site/` changes on `main`,
+and every weekday at 3 PM Colombo, when it rebuilds the page off that day's
+Nelson-Siegel curve from the record kept in the repository secret
+`SG_RECORD_CSV` (Settings > Secrets and variables > Actions; paste the whole
+of `private/record.csv`). Update the secret whenever the record changes, or
+the page goes on showing the old trades. It leaves out lot
 and ticket numbers, names and the engine's warnings, and asks search
 engines not to index it, but **anyone with the link can read it**, and on a
 public repository anyone can read `site/index.html` itself. GitHub Pages on a

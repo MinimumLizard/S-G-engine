@@ -21,7 +21,9 @@ def _e(text) -> str:
 
 
 def _m(x, sign=False) -> str:
-    return f"{x / 1e6:+,.2f}M" if sign else f"{x / 1e6:,.2f}M"
+    m = x / 1e6
+    m += 5e-9 if m >= 0 else -5e-9      # 24.525 rounds to 24.53, not 24.52
+    return f"{m:+,.2f}M" if sign else f"{m:,.2f}M"
 
 
 def _label(bond) -> str:
@@ -61,11 +63,18 @@ def build(record, now, before=None, title="S&G Capital Partners") -> str:
         change = f["value"] - before.fund["value"]
         out.append(_tile(f"Since {before.day:%d %b}", _m(change, True),
                          f"{change / before.fund['value']:+.2%}" if before.fund["value"] else ""))
-    out.append(_tile("Collected in cash to date", _m(now.collected["net"]),
-                     "sales, coupons and fund income, less repo interest paid"))
+    i = now.interest
+    out.append(_tile("Coupons received to date", _m(i["coupons_received"]),
+                     f"repo interest paid {_m(-i['repo_interest'])}; "
+                     f"net interest earned {_m(f['net_interest'])}"))
     out.append(_tile("Bonds held (face)", _m(sum(i["face"] for i in now.by_bond.values())),
                      f"leverage {f['leverage']:.1f}x fund value"))
     out.append("</div>")
+    gains = f["realised"] + f["net_interest"]
+    paper = f["unrealised_bonds"] + f["unrealised_forwards"]
+    out.append(f"<p>Gains to date: realised profit {_m(f['realised'])} plus net interest "
+               f"{_m(f['net_interest'])}, so {_m(gains)} in all, before the paper move of "
+               f"{_m(paper, True)} on what we still hold.</p>")
 
     if before is not None:
         b = before.fund

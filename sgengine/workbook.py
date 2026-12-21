@@ -99,6 +99,8 @@ def _dashboard(wb, record, v, title):
         ("Unrealised: open forwards", f["unrealised_forwards"], ""),
         ("Net interest (coupons, accrual, fund income, less repo)", f["net_interest"], ""),
         ("Fund value", f["value"], f"{f['return']:+.2%} on capital"),
+        ("Pull to par earned to date (bonds held, at purchase yields)", f["pull_to_par"],
+         "Price accreted towards 100 since each purchase, at its purchase yield"),
         ("Realised and collected to date (cash profit locked in)", v.collected["net"],
          "Sales, closed forwards, coupons, fund income, less repo interest on matured rolls"),
     ])
